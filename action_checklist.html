@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Action Items Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            color: white;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .checklist-table {
+            width: 100%;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+        }
+
+        th {
+            color: white;
+            padding: 18px 20px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        th:first-child {
+            width: 45%;
+        }
+
+        th:nth-child(2) {
+            width: 25%;
+            text-align: center;
+        }
+
+        th:last-child {
+            width: 30%;
+            text-align: center;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #eee;
+            transition: background-color 0.2s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9ff;
+        }
+
+        tbody tr:last-child {
+            border-bottom: none;
+        }
+
+        td {
+            padding: 16px 20px;
+        }
+
+        .action-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .checkbox-wrapper {
+            position: relative;
+        }
+
+        .checkbox-wrapper input[type="checkbox"] {
+            width: 22px;
+            height: 22px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+
+        .action-text {
+            font-size: 0.95rem;
+            color: #333;
+            line-height: 1.4;
+        }
+
+        .completed .action-text {
+            text-decoration: line-through;
+            color: #888;
+        }
+
+        .date-cell, .responsible-cell {
+            text-align: center;
+        }
+
+        .date-input-wrapper {
+            position: relative;
+            display: inline-block;
+        }
+
+        input[type="date"] {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #333;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 160px;
+        }
+
+        input[type="date"]:hover {
+            border-color: #667eea;
+        }
+
+        input[type="date"]:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        select {
+            padding: 10px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            color: #333;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 160px;
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%23667eea' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+        }
+
+        select:hover {
+            border-color: #667eea;
+        }
+
+        select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-top: 8px;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-completed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-overdue {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .item-number {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 28px;
+            height: 28px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 50%;
+            font-size: 0.8rem;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .footer {
+            margin-top: 20px;
+            text-align: center;
+            color: rgba(255,255,255,0.8);
+            font-size: 0.85rem;
+        }
+
+        .progress-bar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .progress-track {
+            height: 12px;
+            background: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 6px;
+            transition: width 0.4s ease;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>📋 Action Items Checklist</h1>
+        
+        <div class="progress-bar">
+            <div class="progress-text">
+                <span>Progress</span>
+                <span id="progress-count">0 of 9 completed</span>
+            </div>
+            <div class="progress-track">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div class="checklist-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Action Item</th>
+                        <th>Responsible For</th>
+                        <th>Date of Completion</th>
+                    </tr>
+                </thead>
+                <tbody id="checklist-body">
+                    <tr data-id="1">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-1" onchange="toggleComplete(1)">
+                                </div>
+                                <span class="item-number">1</span>
+                                <span class="action-text">Create In-App form submission</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-1">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-1" onchange="updateStatus(1)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-1">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="2">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-2" onchange="toggleComplete(2)">
+                                </div>
+                                <span class="item-number">2</span>
+                                <span class="action-text">Add YouTube Videos</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-2">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-2" onchange="updateStatus(2)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-2">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="3">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-3" onchange="toggleComplete(3)">
+                                </div>
+                                <span class="item-number">3</span>
+                                <span class="action-text">Get Monthly stats - Total conversions and total revenue</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-3">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-3" onchange="updateStatus(3)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-3">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="4">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-4" onchange="toggleComplete(4)">
+                                </div>
+                                <span class="item-number">4</span>
+                                <span class="action-text">Instagram Ad Account Set Up</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-4">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-4" onchange="updateStatus(4)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-4">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="5">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-5" onchange="toggleComplete(5)">
+                                </div>
+                                <span class="item-number">5</span>
+                                <span class="action-text">Instagram organic stats</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-5">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-5" onchange="updateStatus(5)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-5">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="6">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-6" onchange="toggleComplete(6)">
+                                </div>
+                                <span class="item-number">6</span>
+                                <span class="action-text">Create Conversions based on In-App form submission</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-6">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-6" onchange="updateStatus(6)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-6">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="7">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-7" onchange="toggleComplete(7)">
+                                </div>
+                                <span class="item-number">7</span>
+                                <span class="action-text">Update campaigns with new Conversions</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-7">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-7" onchange="updateStatus(7)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-7">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="8">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-8" onchange="toggleComplete(8)">
+                                </div>
+                                <span class="item-number">8</span>
+                                <span class="action-text">Update campaigns with new Videos</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-8">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-8" onchange="updateStatus(8)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-8">Pending</span>
+                        </td>
+                    </tr>
+                    <tr data-id="9">
+                        <td>
+                            <div class="action-item">
+                                <div class="checkbox-wrapper">
+                                    <input type="checkbox" id="check-9" onchange="toggleComplete(9)">
+                                </div>
+                                <span class="item-number">9</span>
+                                <span class="action-text">Create Monthly Profitability Report</span>
+                            </div>
+                        </td>
+                        <td class="responsible-cell">
+                            <select id="owner-9">
+                                <option value="">-- Select --</option>
+                                <option value="Anish">Anish</option>
+                                <option value="Prashant">Prashant</option>
+                                <option value="Pranav">Pranav</option>
+                                <option value="Anshul">Anshul</option>
+                                <option value="Anshumaan">Anshumaan</option>
+                            </select>
+                        </td>
+                        <td class="date-cell">
+                            <div class="date-input-wrapper">
+                                <input type="date" id="date-9" onchange="updateStatus(9)">
+                            </div>
+                            <br>
+                            <span class="status-badge status-pending" id="status-9">Pending</span>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="footer">
+            Click on date fields to select completion dates • Select team member from dropdown • Check boxes to mark items complete
+        </div>
+    </div>
+
+    <script>
+        function toggleComplete(id) {
+            const checkbox = document.getElementById(`check-${id}`);
+            const row = document.querySelector(`tr[data-id="${id}"]`);
+            const actionItem = row.querySelector('.action-item');
+            
+            if (checkbox.checked) {
+                actionItem.classList.add('completed');
+                updateStatus(id);
+            } else {
+                actionItem.classList.remove('completed');
+                updateStatus(id);
+            }
+            
+            updateProgress();
+        }
+
+        function updateStatus(id) {
+            const checkbox = document.getElementById(`check-${id}`);
+            const dateInput = document.getElementById(`date-${id}`);
+            const statusBadge = document.getElementById(`status-${id}`);
+            
+            if (checkbox.checked) {
+                statusBadge.className = 'status-badge status-completed';
+                statusBadge.textContent = 'Completed';
+            } else if (dateInput.value) {
+                const selectedDate = new Date(dateInput.value);
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                
+                if (selectedDate < today) {
+                    statusBadge.className = 'status-badge status-overdue';
+                    statusBadge.textContent = 'Overdue';
+                } else {
+                    statusBadge.className = 'status-badge status-pending';
+                    statusBadge.textContent = 'Scheduled';
+                }
+            } else {
+                statusBadge.className = 'status-badge status-pending';
+                statusBadge.textContent = 'Pending';
+            }
+        }
+
+        function updateProgress() {
+            const checkboxes = document.querySelectorAll('input[type="checkbox"]');
+            let completed = 0;
+            
+            checkboxes.forEach(cb => {
+                if (cb.checked) completed++;
+            });
+            
+            const percentage = (completed / checkboxes.length) * 100;
+            document.getElementById('progress-fill').style.width = `${percentage}%`;
+            document.getElementById('progress-count').textContent = `${completed} of ${checkboxes.length} completed`;
+        }
+
+        // Initialize
+        updateProgress();
+    </script>
+</body>
+</html>
